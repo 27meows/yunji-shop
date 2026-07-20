@@ -12,6 +12,12 @@
   margin-bottom: 32px;
 }
 
+.header-side {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 340px);
+}
+
 .header-label {
   margin: 0 0 10px;
   color: #1b8a5a;
@@ -43,6 +49,101 @@
   background: #ffffff;
   box-shadow: 0 12px 30px rgba(22, 34, 51, 0.08);
   text-align: left;
+}
+
+.auth-card {
+  padding: 18px;
+  border: 1px solid #dfe7ef;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 12px 30px rgba(22, 34, 51, 0.08);
+  text-align: left;
+}
+
+.auth-card h2 {
+  margin: 0 0 12px;
+  color: #18212f;
+  font-size: 20px;
+}
+
+.auth-notice,
+.auth-message {
+  margin: 10px 0 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.auth-form {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #edf5f3;
+}
+
+.auth-tabs button {
+  min-height: 34px;
+  border-radius: 6px;
+  background: transparent;
+  color: #4b5969;
+  box-shadow: none;
+  font-size: 14px;
+  transform: none;
+}
+
+.auth-tabs button.active,
+.auth-tabs button:hover {
+  background: #ffffff;
+  color: #0f766e;
+  box-shadow: 0 4px 12px rgba(22, 34, 51, 0.08);
+  transform: none;
+}
+
+.auth-form label {
+  display: grid;
+  gap: 6px;
+  color: #4b5969;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.auth-form input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #d8e2ec;
+  border-radius: 8px;
+  color: #18212f;
+  font: inherit;
+  font-size: 14px;
+}
+
+.auth-form input:focus {
+  border-color: #14b8a6;
+  outline: 3px solid rgba(20, 184, 166, 0.18);
+}
+
+.user-box {
+  display: grid;
+  gap: 8px;
+}
+
+.user-box span {
+  color: #758195;
+  font-size: 14px;
+}
+
+.user-box strong {
+  overflow-wrap: anywhere;
+  color: #18212f;
+  font-size: 15px;
 }
 
 .cart-summary span {
@@ -306,6 +407,10 @@ button:focus-visible {
   .cart-summary {
     width: 100%;
     box-sizing: border-box;
+  }
+
+  .header-side {
+    width: 100%;
   }
 
   .content-layout {

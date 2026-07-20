@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+} from 'firebase/auth'
 import './App.css'
+import { auth, isFirebaseConfigured } from './firebase'
 
 const STORAGE_KEY = 'yunji-shop-cart'
 
@@ -74,10 +81,25 @@ function getInitialCart() {
 
 function App() {
   const [cart, setCart] = useState(getInitialCart)
+  const [user, setUser] = useState(null)
+  const [authMode, setAuthMode] = useState('login')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [authMessage, setAuthMessage] = useState('')
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(cart))
   }, [cart])
+
+  useEffect(() => {
+    if (!auth) {
+      return undefined
+    }
+
+    return onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser)
+    })
+  }, [])
 
   const cartItems = useMemo(
     () =>
@@ -138,6 +160,48 @@ function App() {
     )
   }
 
+  const handleAuthSubmit = async (event) => {
+    event.preventDefault()
+    setAuthMessage('')
+
+    if (!auth) {
+      setAuthMessage('Firebase 환경변수 설정이 필요합니다.')
+      return
+    }
+
+    try {
+      if (authMode === 'signup') {
+        await createUserWithEmailAndPassword(auth, email, password)
+        setAuthMessage('회원가입이 완료되었습니다.')
+      } else {
+        await signInWithEmailAndPassword(auth, email, password)
+        setAuthMessage('로그인되었습니다.')
+      }
+
+      setEmail('')
+      setPassword('')
+    } catch (error) {
+      if (error.code === 'auth/email-already-in-use') {
+        setAuthMessage('이미 가입된 이메일입니다.')
+      } else if (error.code === 'auth/invalid-credential') {
+        setAuthMessage('이메일 또는 비밀번호를 확인해 주세요.')
+      } else if (error.code === 'auth/weak-password') {
+        setAuthMessage('비밀번호는 6자 이상 입력해 주세요.')
+      } else {
+        setAuthMessage('인증 처리 중 오류가 발생했습니다.')
+      }
+    }
+  }
+
+  const handleLogout = async () => {
+    if (!auth) {
+      return
+    }
+
+    await signOut(auth)
+    setAuthMessage('로그아웃되었습니다.')
+  }
+
   return (
     <main className="shop-page">
       <header className="shop-header">
@@ -149,11 +213,77 @@ function App() {
           </p>
         </div>
 
-        <div className="cart-summary" aria-label="장바구니 요약">
-          <span>총 상품 수</span>
-          <strong>{totalCount}개</strong>
-          <span>총 금액</span>
-          <strong>{formatPrice(totalPrice)}</strong>
+        <div className="header-side">
+          <section className="auth-card" aria-labelledby="auth-title">
+            <h2 id="auth-title">로그인</h2>
+
+            {!isFirebaseConfigured ? (
+              <p className="auth-notice">
+                Firebase 환경변수를 설정하면 로그인 기능을 사용할 수 있습니다.
+              </p>
+            ) : user ? (
+              <div className="user-box">
+                <span>로그인한 사용자</span>
+                <strong>{user.email}</strong>
+                <button type="button" onClick={handleLogout}>
+                  로그아웃
+                </button>
+              </div>
+            ) : (
+              <form className="auth-form" onSubmit={handleAuthSubmit}>
+                <div className="auth-tabs" aria-label="인증 방식 선택">
+                  <button
+                    type="button"
+                    className={authMode === 'login' ? 'active' : ''}
+                    onClick={() => setAuthMode('login')}
+                  >
+                    로그인
+                  </button>
+                  <button
+                    type="button"
+                    className={authMode === 'signup' ? 'active' : ''}
+                    onClick={() => setAuthMode('signup')}
+                  >
+                    회원가입
+                  </button>
+                </div>
+
+                <label>
+                  이메일
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="email@example.com"
+                    required
+                  />
+                </label>
+                <label>
+                  비밀번호
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder="6자 이상"
+                    required
+                    minLength="6"
+                  />
+                </label>
+                <button type="submit">
+                  {authMode === 'signup' ? '회원가입하기' : '로그인하기'}
+                </button>
+              </form>
+            )}
+
+            {authMessage && <p className="auth-message">{authMessage}</p>}
+          </section>
+
+          <div className="cart-summary" aria-label="장바구니 요약">
+            <span>총 상품 수</span>
+            <strong>{totalCount}개</strong>
+            <span>총 금액</span>
+            <strong>{formatPrice(totalPrice)}</strong>
+          </div>
         </div>
       </header>
 
